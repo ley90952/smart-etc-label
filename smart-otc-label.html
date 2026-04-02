@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Label — DayQuil · Advil · Claritin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+  :root {
+    --brand:#E8681A;--brand-dark:#C85410;--brand-light:#FDF0E8;
+    --danger:#C0392B;--danger-bg:#FDF0EE;--warn:#D68910;--warn-bg:#FEF9EC;
+    --safe:#1E8449;--safe-bg:#EAF5EE;--info:#1A5276;--info-bg:#EBF5FB;
+    --text:#1a1a1a;--text2:#555;--text3:#888;--border:#e5e5e5;
+    --surface:#f8f8f6;--white:#ffffff;--radius:14px;--radius-sm:8px;
+    --shadow:0 2px 12px rgba(0,0,0,0.07);--shadow-md:0 6px 24px rgba(0,0,0,0.1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+  .screen{display:none;min-height:100vh;flex-direction:column;}
+  .screen.active{display:flex;}
+  .nav{background:var(--white);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
+  .nav-back{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:background .15s;}
+  .nav-back:hover{background:var(--surface);}
+  .nav-title{font-size:15px;font-weight:500;}
+  .nav-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+  .scroll{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+ 
+  /* Product selector */
+  .product-selector{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:20px;}
+  .product-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:var(--radius);border:2px solid var(--border);background:var(--white);cursor:pointer;transition:all .18s;box-shadow:var(--shadow);}
+  .product-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+  .product-btn.dq{border-color:#E8681A;}
+  .product-btn.av{border-color:#1A4FA0;}
+  .product-btn.cl{border-color:#0E7DB5;}
+  .product-emoji{font-size:28px;}
+  .product-name{font-size:13px;font-weight:600;color:var(--text);text-align:center;line-height:1.3;}
+  .product-sub{font-size:10px;color:var(--text3);text-align:center;}
+ 
+  /* Hero */
+  .home-hero{border-radius:var(--radius);padding:28px 24px 24px;color:white;position:relative;overflow:hidden;}
+  .home-hero::before{content:'';position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.07);}
+  .hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75;margin-bottom:6px;}
+  .hero-brand{font-family:'DM Serif Display',serif;font-size:32px;line-height:1.1;margin-bottom:4px;}
+  .hero-sub{font-size:13px;opacity:0.8;margin-bottom:18px;}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+  .hero-chip{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 10px;font-size:11px;color:white;}
+  .hero-btns{display:flex;gap:10px;}
+  .btn-primary{background:white;border:none;border-radius:10px;padding:11px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;flex:1;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+  .btn-outline{background:transparent;color:white;border:1.5px solid rgba(255,255,255,0.5);border-radius:10px;padding:11px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;flex:1;}
+  .btn-outline:hover{background:rgba(255,255,255,0.1);}
+  .btn-brand{border:none;color:white;border-radius:10px;padding:11px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;width:100%;margin-top:12px;}
+ 
+  /* Cards */
+  .alert-card{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--danger);overflow:hidden;box-shadow:var(--shadow);}
+  .alert-header{background:var(--danger);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+  .alert-header-text{font-size:12px;font-weight:600;color:white;letter-spacing:0.04em;text-transform:uppercase;}
+  .alert-header-count{margin-left:auto;background:rgba(255,255,255,0.25);border-radius:20px;padding:2px 8px;font-size:10px;color:white;font-weight:500;}
+  .alert-body{padding:12px 16px;display:flex;flex-direction:column;gap:8px;}
+  .alert-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;background:var(--danger-bg);border-radius:var(--radius-sm);cursor:pointer;transition:background .12s;}
+  .alert-row:hover{background:#fae0dd;}
+  .alert-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);margin-top:4px;flex-shrink:0;}
+  .alert-row-text{flex:1;}
+  .alert-row-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.4;}
+  .alert-row-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+  .alert-row-chevron{color:var(--text3);font-size:11px;margin-top:3px;}
+  .alert-footer{padding:10px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);text-align:center;}
+  .section-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
+  .section-header{padding:13px 16px 11px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+  .section-icon{font-size:15px;}
+  .section-title{font-size:13px;font-weight:600;color:var(--text);}
+  .section-tag{margin-left:auto;background:var(--surface);border-radius:20px;padding:3px 9px;font-size:10px;color:var(--text3);font-weight:500;}
+  .section-body{padding:14px 16px;}
+ 
+  /* Dosage */
+  .dose-grid{display:grid;gap:10px;}
+  .dose-grid-2{grid-template-columns:1fr 1fr;}
+  .dose-grid-3{grid-template-columns:repeat(3,1fr);}
+  .dose-card{background:var(--surface);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border);}
+  .dose-num{font-family:'DM Serif Display',serif;font-size:28px;color:var(--brand);line-height:1;margin-bottom:4px;}
+  .dose-unit{font-size:11px;color:var(--text2);font-weight:500;}
+  .dose-label{font-size:10px;color:var(--text3);margin-top:2px;}
+  .dose-warn{background:var(--warn-bg);border:1px solid rgba(214,137,16,0.2);border-radius:var(--radius-sm);padding:10px 12px;display:flex;gap:8px;align-items:flex-start;margin-top:10px;}
+  .dose-warn-text{font-size:12px;color:var(--warn);line-height:1.5;}
+ 
+  /* Effects grid */
+  .effects-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+  .effects-col{background:var(--white);padding:12px;}
+  .effects-col-title{font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+  .effects-col-title.may{color:var(--warn);}
+  .effects-col-title.stop{color:var(--danger);}
+  .effect-item{display:flex;gap:6px;margin-bottom:7px;align-items:flex-start;}
+  .effect-dot-may{width:5px;height:5px;border-radius:50%;background:var(--warn);margin-top:4px;flex-shrink:0;}
+  .effect-dot-stop{width:5px;height:5px;border-radius:50%;background:var(--danger);margin-top:4px;flex-shrink:0;}
+  .effect-text{font-size:12px;color:var(--text2);line-height:1.4;}
+ 
+  /* Ingredients */
+  .ing-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;gap:10px;}
+  .ing-row:last-child{border-bottom:none;}
+  .ing-name{font-size:12px;color:var(--text2);flex:1;font-style:italic;}
+  .ing-dose{font-size:12px;font-weight:600;color:var(--text);}
+  .ing-badge{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;background:var(--info-bg);color:var(--info);}
+ 
+  /* Bottom nav */
+  .bottom-nav{background:var(--white);border-top:1px solid var(--border);padding:8px 0;display:flex;position:sticky;bottom:0;}
+  .bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;transition:all .12s;border:none;background:none;font-family:'DM Sans',sans-serif;}
+  .bnav-icon{font-size:20px;transition:transform .15s;}
+  .bnav-label{font-size:10px;font-weight:500;color:var(--text3);transition:color .15s;}
+  .bnav-item.active .bnav-label{color:var(--brand);}
+  .bnav-item.active .bnav-icon{transform:scale(1.12);}
+ 
+  /* Checker */
+  .checker-intro{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .checker-intro h2{font-size:17px;font-weight:600;margin-bottom:6px;}
+  .checker-intro p{font-size:13px;color:var(--text2);line-height:1.6;}
+  .drug-badge-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .drug-badge{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500;}
+  .drug-badge.selected{background:var(--danger);color:white;border-color:var(--danger);}
+  .drug-badge.safe-sel{background:var(--safe);color:white;border-color:var(--safe);}
+  .drug-badge.warn-sel{background:var(--warn);color:white;border-color:var(--warn);}
+  .result-card{border-radius:var(--radius);padding:16px;margin-top:4px;display:flex;gap:12px;align-items:flex-start;}
+  .result-card.danger{background:var(--danger-bg);border:1.5px solid var(--danger);}
+  .result-card.warn{background:var(--warn-bg);border:1.5px solid var(--warn);}
+  .result-card.safe{background:var(--safe-bg);border:1.5px solid var(--safe);}
+  .result-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+  .result-title{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .result-title.danger{color:var(--danger);}
+  .result-title.warn{color:var(--warn);}
+  .result-title.safe{color:var(--safe);}
+  .result-body{font-size:12px;color:var(--text2);line-height:1.6;}
+ 
+  /* Terms */
+  .term-list{display:flex;flex-direction:column;gap:10px;}
+  .term-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;}
+  .term-header{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .term-name{font-size:14px;font-weight:600;}
+  .term-tag{font-size:10px;color:var(--text3);font-weight:500;margin-top:2px;}
+  .term-chevron{font-size:12px;color:var(--text3);transition:transform .2s;margin-left:12px;flex-shrink:0;}
+  .term-card.open .term-chevron{transform:rotate(180deg);}
+  .term-body{padding:0 16px 14px;display:none;}
+  .term-card.open .term-body{display:block;}
+  .term-plain{font-size:13px;color:var(--text);line-height:1.7;padding:12px;border-radius:var(--radius-sm);margin-bottom:10px;border-left:3px solid var(--brand);}
+  .term-plain .label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;display:block;margin-bottom:4px;}
+  .term-technical{font-size:12px;color:var(--text3);line-height:1.6;}
+  .term-example{background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--text2);margin-top:8px;border:1px solid var(--border);}
+  .term-example .ex-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:3px;}
+ 
+  /* Dosage helper */
+  .dose-helper{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .dose-helper h2{font-size:17px;font-weight:600;margin-bottom:4px;}
+  .dose-helper p{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:16px;}
+  .dose-input-row{display:flex;gap:10px;margin-bottom:12px;}
+  .dose-input-group{flex:1;}
+  .dose-input-group label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;}
+  .dose-input-group input,.dose-input-group select{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface);transition:border-color .15s;}
+  .dose-input-group input:focus,.dose-input-group select:focus{outline:none;background:white;}
+  .dose-result{background:var(--safe-bg);border:1.5px solid var(--safe);border-radius:var(--radius);padding:14px 16px;display:none;margin-top:12px;}
+  .dose-result.show{display:block;}
+  .dose-result-title{font-size:13px;font-weight:600;color:var(--safe);margin-bottom:8px;}
+  .dose-timeline{display:flex;flex-direction:column;gap:6px;}
+  .dose-time-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(30,132,73,0.15);}
+  .dose-time-row:last-child{border-bottom:none;}
+  .dose-time-label{font-size:12px;color:var(--text2);}
+  .dose-time-value{font-size:13px;font-weight:600;color:var(--text);}
+  .dose-time-value.limit{color:var(--danger);}
+ 
+  /* Probability bars */
+  .prob-row{margin-bottom:10px;}
+  .prob-label-row{display:flex;justify-content:space-between;margin-bottom:4px;}
+  .prob-label{font-size:12px;color:var(--text);}
+  .prob-pct{font-size:12px;font-weight:600;}
+  .prob-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .prob-fill{height:100%;border-radius:3px;}
+  .prob-fill.high{background:var(--danger);}
+  .prob-fill.med{background:var(--warn);}
+  .prob-fill.low{background:var(--safe);}
+ 
+  /* Claritin-specific */
+  .vs-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;}
+  .vs-title{font-size:12px;font-weight:600;margin-bottom:6px;}
+  .vs-chip-row{display:flex;flex-wrap:wrap;gap:5px;}
+  .vs-chip{font-size:11px;padding:3px 9px;border-radius:20px;}
+  .vs-chip.yes{background:var(--safe-bg);color:var(--safe);border:1px solid rgba(30,132,73,0.2);}
+  .vs-chip.no{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,57,43,0.2);}
+  .once-card{border-radius:var(--radius);padding:16px;text-align:center;}
+  .once-num{font-family:'DM Serif Display',serif;font-size:48px;line-height:1;}
+  .once-unit{font-size:16px;font-weight:500;margin-top:4px;}
+  .once-sub{font-size:12px;margin-top:6px;}
+ 
+  /* Advil name grid */
+  .name-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
+  .name-eq{display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;margin:0 4px;}
+ 
+  /* Animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .screen.active .scroll>*{animation:fadeUp 0.3s ease both;}
+  .screen.active .scroll>*:nth-child(1){animation-delay:0.04s;}
+  .screen.active .scroll>*:nth-child(2){animation-delay:0.08s;}
+  .screen.active .scroll>*:nth-child(3){animation-delay:0.12s;}
+  .screen.active .scroll>*:nth-child(4){animation-delay:0.16s;}
+  .screen.active .scroll>*:nth-child(5){animation-delay:0.20s;}
+  .screen.active .scroll>*:nth-child(6){animation-delay:0.24s;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px;}
+</style>
+</head>
+<body>
+ 
+<!-- ========== LANDING ========== -->
+<div id="screen-landing" class="screen active">
+  <div style="background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 20px 30px;">
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:10px;">OTC Medication Guide</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:36px;color:white;line-height:1.15;margin-bottom:8px;">Smart Label</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;max-width:280px;margin:0 auto;">Understand your medication — dosing, interactions, and ingredients in plain language.</div>
+    </div>
+    <div style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;">
+      <button onclick="selectProduct('dq')" style="background:linear-gradient(135deg,#C85410,#E8681A);border:none;border-radius:14px;padding:20px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;text-align:left;box-shadow:0 4px 20px rgba(232,104,26,0.35);transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <span style="font-size:32px;">🟠</span>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:20px;color:white;line-height:1.1;">DayQuil SEVERE</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;">Non-drowsy · Cold &amp; flu · LiquiCaps</div>
+        </div>
+        <span style="margin-left:auto;color:rgba(255,255,255,0.6);font-size:18px;">›</span>
+      </button>
+      <button onclick="selectProduct('av')" style="background:linear-gradient(135deg,#0E3373,#2E6BE6);border:none;border-radius:14px;padding:20px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;text-align:left;box-shadow:0 4px 20px rgba(46,107,230,0.35);transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <span style="font-size:32px;">🔵</span>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:20px;color:white;line-height:1.1;">Advil Tablets</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;">Ibuprofen 200mg · Pain &amp; fever · NSAID</div>
+        </div>
+        <span style="margin-left:auto;color:rgba(255,255,255,0.6);font-size:18px;">›</span>
+      </button>
+      <button onclick="selectProduct('cl')" style="background:linear-gradient(135deg,#075A8A,#1A9ED4);border:none;border-radius:14px;padding:20px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;text-align:left;box-shadow:0 4px 20px rgba(14,125,181,0.35);transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <span style="font-size:32px;">🩵</span>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:20px;color:white;line-height:1.1;">Claritin Tablets</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;">Loratadine 10mg · Non-drowsy · 24-hour</div>
+        </div>
+        <span style="margin-left:auto;color:rgba(255,255,255,0.6);font-size:18px;">›</span>
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ========== DAYQUIL ========== -->
+ 
+<!-- DayQuil HOME -->
+<div id="dq-screen-home" class="screen">
+  <div class="nav" style="--brand:#E8681A;">
+    <button class="nav-back" onclick="goHome()">←</button>
+    <span class="nav-title">DayQuil SEVERE</span>
+  </div>
+  <div class="scroll">
+    <div class="home-hero" style="background:linear-gradient(145deg,#C85410 0%,#E8681A 100%);">
+      <div class="hero-eyebrow">Smart Label · DayQuil SEVERE</div>
+      <div class="hero-brand">DayQuil<br>SEVERE</div>
+      <div class="hero-sub">Non-drowsy · 16 LiquiCaps · Daytime relief</div>
+      <div class="hero-chips">
+        <span class="hero-chip">Cough</span><span class="hero-chip">Stuffy nose</span>
+        <span class="hero-chip">Fever</span><span class="hero-chip">Sore throat</span>
+        <span class="hero-chip">Body aches</span><span class="hero-chip">Sinus pressure</span>
+        <span class="hero-chip">Headache</span><span class="hero-chip">Congestion</span>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-primary" style="color:#C85410;" onclick="goTo('dq-screen-checker')">Check my medications</button>
+        <button class="btn-outline" onclick="goTo('dq-screen-dosage')">Dosage helper</button>
+      </div>
+    </div>
+ 
+    <div class="alert-card">
+      <div class="alert-header"><span style="font-size:14px;">⚠️</span><span class="alert-header-text">Do not take if you have or use</span><span class="alert-header-count">5 conditions</span></div>
+      <div class="alert-body">
+        <div class="alert-row" onclick="goTo('dq-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Liver disease</div><div class="alert-row-sub">Contains acetaminophen 650mg — can cause serious liver damage</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('dq-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Heart disease, high blood pressure, or thyroid disease</div><div class="alert-row-sub">Contains phenylephrine (decongestant) — affects blood vessel pressure</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('dq-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">MAOIs or antidepressants</div><div class="alert-row-sub">A type of psychiatric medication — serious and potentially dangerous interaction</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('dq-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Other products containing acetaminophen (Tylenol, NyQuil)</div><div class="alert-row-sub">Doubling up causes overdose — even when products look different</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('dq-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">3 or more alcoholic drinks per day</div><div class="alert-row-sub">Acetaminophen + alcohol = elevated liver and stomach bleeding risk</div></div><div class="alert-row-chevron">›</div></div>
+      </div>
+      <div class="alert-footer">Tap any item to check if it applies to you →</div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">💊</span><span class="section-title">How to take it</span><span class="section-tag">Adults 12+</span></div>
+      <div class="section-body">
+        <div class="dose-grid dose-grid-2">
+          <div class="dose-card"><div class="dose-num" style="color:#E8681A;">2</div><div class="dose-unit">LiquiCaps per dose</div><div class="dose-label">take with water</div></div>
+          <div class="dose-card"><div class="dose-num" style="color:#E8681A;">4h</div><div class="dose-unit">between doses</div><div class="dose-label">minimum wait</div></div>
+          <div class="dose-card"><div class="dose-num" style="color:#E8681A;">8</div><div class="dose-unit">max caps per day</div><div class="dose-label">do not exceed</div></div>
+          <div class="dose-card"><div class="dose-num" style="color:#E8681A;">4</div><div class="dose-unit">max doses per day</div><div class="dose-label">= 4 × 2 caps</div></div>
+        </div>
+        <div class="dose-warn"><span>⏱️</span><span class="dose-warn-text"><strong>Feeling sick makes math harder.</strong> Use the Dosage Helper to see exactly when your next dose is and when you hit your daily limit.</span></div>
+        <button class="btn-brand" style="background:#E8681A;" onclick="goTo('dq-screen-dosage')">Open dosage helper →</button>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">👁️</span><span class="section-title">Things to watch for</span></div>
+      <div class="section-body" style="padding:0;">
+        <div style="padding:10px 16px 8px;font-size:11px;color:var(--text2);line-height:1.6;border-bottom:1px solid var(--border);"><strong>These are two different things.</strong> Side effects are reactions that <em>may</em> happen. "Stop use" signals mean the medication isn't working and you need medical help.</div>
+        <div class="effects-grid">
+          <div class="effects-col">
+            <div class="effects-col-title may">May happen (side effects)</div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Nervousness or anxiety</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Dizziness</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Trouble sleeping</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Nausea or upset stomach</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Headache</div></div>
+          </div>
+          <div class="effects-col">
+            <div class="effects-col-title stop">Stop &amp; see a doctor if</div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Symptoms worsen or don't improve in 7 days</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Fever persists more than 3 days</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Rash appears</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Cough comes with rash or headache</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">New or worsening symptoms</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">🔬</span><span class="section-title">Active ingredients</span><span class="section-tag">per 2 caps</span></div>
+      <div class="section-body">
+        <div class="ing-row" onclick="goTo('dq-screen-decoder')"><div class="ing-name">Acetaminophen</div><div class="ing-dose">650 mg</div><div class="ing-badge">Pain &amp; fever</div></div>
+        <div class="ing-row" onclick="goTo('dq-screen-decoder')"><div class="ing-name">Dextromethorphan HBr</div><div class="ing-dose">20 mg</div><div class="ing-badge">Cough suppressant</div></div>
+        <div class="ing-row" onclick="goTo('dq-screen-decoder')"><div class="ing-name">Guaifenesin</div><div class="ing-dose">400 mg</div><div class="ing-badge">Thins mucus</div></div>
+        <div class="ing-row" onclick="goTo('dq-screen-decoder')"><div class="ing-name">Phenylephrine HCl</div><div class="ing-dose">10 mg</div><div class="ing-badge">Decongestant</div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">Tap any ingredient to see what it does in plain language →</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item active" onclick="goTo('dq-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label" style="color:#E8681A;">Label</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- DayQuil CHECKER -->
+<div id="dq-screen-checker" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('dq-screen-home')">←</button><span class="nav-title">Medication Checker</span></div>
+  <div class="scroll">
+    <div class="checker-intro">
+      <h2>Are you taking any of these?</h2>
+      <p>Select any medications or conditions below to instantly see how they interact with DayQuil SEVERE.</p>
+      <div class="drug-badge-grid" id="dq-drug-badges">
+        <span class="drug-badge" data-drug="maoi" onclick="dqToggle(this)">MAOIs / antidepressants</span>
+        <span class="drug-badge" data-drug="tylenol" onclick="dqToggle(this)">Tylenol / acetaminophen</span>
+        <span class="drug-badge" data-drug="nyquil" onclick="dqToggle(this)">NyQuil</span>
+        <span class="drug-badge" data-drug="alcohol" onclick="dqToggle(this)">Alcohol (3+/day)</span>
+        <span class="drug-badge" data-drug="bp" onclick="dqToggle(this)">Blood pressure meds</span>
+        <span class="drug-badge" data-drug="liver" onclick="dqToggle(this)">Liver disease</span>
+        <span class="drug-badge" data-drug="kidney" onclick="dqToggle(this)">Kidney disease</span>
+        <span class="drug-badge" data-drug="ibuprofen" onclick="dqToggle(this)">Ibuprofen / Advil</span>
+        <span class="drug-badge" data-drug="claritin" onclick="dqToggle(this)">Claritin / antihistamine</span>
+        <span class="drug-badge" data-drug="none" onclick="dqToggle(this)">None of these</span>
+      </div>
+    </div>
+    <div id="dq-interaction-results"></div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('dq-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item active" onclick="goTo('dq-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label" style="color:#E8681A;">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- DayQuil DOSAGE -->
+<div id="dq-screen-dosage" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('dq-screen-home')">←</button><span class="nav-title">Dosage Helper</span></div>
+  <div class="scroll">
+    <div class="dose-helper">
+      <h2>When did you take your first dose?</h2>
+      <p>Enter your first dose time and we'll calculate your safe schedule for the day — no math required.</p>
+      <div class="dose-input-row">
+        <div class="dose-input-group">
+          <label>First dose time</label>
+          <input type="time" id="dq-first-dose-time" value="08:00" oninput="calcDosage()" style="border-color:var(--border);">
+        </div>
+      </div>
+      <div class="dose-result show" id="dq-dose-result">
+        <div class="dose-result-title">✅ Your safe dosage schedule today</div>
+        <div class="dose-timeline" id="dq-dose-timeline"></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">⚠️</span><span class="section-title">Acetaminophen overlap — the hidden risk</span></div>
+      <div class="section-body">
+        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">DayQuil SEVERE contains <strong>650mg of acetaminophen per dose</strong>. Max from DayQuil alone is <strong>2,600mg/day</strong>. Acetaminophen is also found in Tylenol, NyQuil, Theraflu, and many prescription pain medications.</p>
+        <div class="prob-row"><div class="prob-label-row"><span class="prob-label">DayQuil max (4 doses)</span><span class="prob-pct" style="color:var(--safe)">2,600mg</span></div><div class="prob-track"><div class="prob-fill low" style="width:65%"></div></div></div>
+        <div class="prob-row"><div class="prob-label-row"><span class="prob-label">Safe adult daily ceiling</span><span class="prob-pct" style="color:var(--warn)">4,000mg</span></div><div class="prob-track"><div class="prob-fill med" style="width:100%"></div></div></div>
+        <div class="prob-row"><div class="prob-label-row"><span class="prob-label">Liver damage threshold</span><span class="prob-pct" style="color:var(--danger)">4,000mg+</span></div><div class="prob-track"><div class="prob-fill high" style="width:100%"></div></div></div>
+        <div class="dose-warn" style="margin-top:12px;"><span>⚠️</span><span class="dose-warn-text">Do not take Tylenol, NyQuil, or any product with acetaminophen while using DayQuil.</span></div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('dq-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item active" onclick="goTo('dq-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label" style="color:#E8681A;">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- DayQuil DECODER -->
+<div id="dq-screen-decoder" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('dq-screen-home')">←</button><span class="nav-title">Label Decoder</span></div>
+  <div class="scroll">
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;padding:0 2px;">Tap any term to see what it actually means — plain language first, then the clinical explanation.</div>
+    <div class="term-list">
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">MAOI</div><div class="term-tag">Drug interaction warning · Most critical contraindication</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span>A type of antidepressant or psychiatric medication. Brand names include Nardil, Parnate, Marplan, and Emsam. If you've been prescribed one of these — or aren't sure — check your prescription list before taking DayQuil.</div>
+          <div class="term-technical">MAOIs (monoamine oxidase inhibitors) block the enzyme that breaks down neurotransmitters. Combined with phenylephrine (DayQuil's decongestant), they can cause a hypertensive crisis (dangerous BP spike). Combined with dextromethorphan (DayQuil's cough suppressant), they can cause serotonin syndrome — a potentially life-threatening condition.</div>
+          <div class="term-example"><span class="ex-label">What to do</span>Check your prescriptions on your pharmacy app or medication list. If you see any names above — or aren't sure — ask a pharmacist before taking DayQuil.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Decongestant vs. Antihistamine</div><div class="term-tag">Most confused pair · Both treat stuffy nose differently</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span>Both help a stuffy nose — but very differently. <strong>Decongestant</strong> (DayQuil's phenylephrine): shrinks swollen blood vessels so air flows through. <strong>Antihistamine</strong> (Claritin, Benadryl): blocks the allergic reaction causing stuffiness. DayQuil is a decongestant — it does NOT contain an antihistamine. This is why DayQuil is non-drowsy.</div>
+          <div class="term-technical">Antihistamines block H1 receptors. Many (diphenhydramine) cause drowsiness — traditional DayQuil avoids them to remain non-drowsy. Decongestants (phenylephrine) are alpha-adrenergic agonists that reduce mucosal blood flow.</div>
+          <div class="term-example"><span class="ex-label">Practical difference</span>Stuffy from allergies → Claritin or Zyrtec. Stuffy from a cold → DayQuil. Both → see a pharmacist before combining.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Acetaminophen (Tylenol)</div><div class="term-tag">Active ingredient · 650mg per dose · Hidden overlap risk</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span>The same ingredient as Tylenol. DayQuil already contains 650mg per dose — so if you also take Tylenol, NyQuil, or any combination cold medicine, you may be doubling or tripling your dose without realizing it. This is one of the most common causes of accidental liver damage.</div>
+          <div class="term-technical">Acetaminophen is metabolized by the liver. At doses exceeding 4g/day (lower with liver disease or alcohol), the toxic metabolite NAPQI accumulates, causing acute liver injury. N-acetylcysteine (NAC) is the antidote — overdose cases should call Poison Control immediately (1-800-222-1222).</div>
+          <div class="term-example"><span class="ex-label">Hidden acetaminophen sources</span>Tylenol, NyQuil, Theraflu, Excedrin, Robitussin CF, Percocet, Vicodin. Always check before combining anything with DayQuil.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Warning vs. Side Effect</div><div class="term-tag">Most misunderstood distinction</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span><strong>Side effect:</strong> Something that may happen to your body while taking the medication (like drowsiness or nausea). You can usually still take it — just be prepared.<br><br><strong>Warning:</strong> A condition or situation where you should NOT take this medication, or must get a doctor's approval first.</div>
+          <div class="term-technical">FDA distinguishes adverse reactions (side effects) from contraindications/precautions (warnings — conditions where benefits don't outweigh risks for specific populations). "Warnings" represent a regulatory decision that certain users should not use the product.</div>
+          <div class="term-example"><span class="ex-label">Simple test</span>Side effect = "This might happen when you take it." Warning = "Don't take this if ___."</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Guaifenesin (Expectorant)</div><div class="term-tag">Active ingredient · 400mg per dose</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span>This ingredient thins and loosens mucus in your chest and airways, making it easier to cough up. It doesn't stop the cough — it makes coughing more productive so you clear the mucus faster.</div>
+          <div class="term-technical">Guaifenesin increases respiratory secretions and reduces mucus viscosity by enhancing mucosal hydration. Unlike dextromethorphan (cough suppressant), it facilitates expectoration rather than suppressing the cough reflex.</div>
+          <div class="term-example"><span class="ex-label">Tip</span>Drink plenty of water when taking guaifenesin — it works by increasing fluid secretion, so hydration helps it work better.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Dextromethorphan (DXM)</div><div class="term-tag">Active ingredient · 20mg per dose · Key reason for MAOI warning</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#FDF0E8;border-color:#E8681A;"><span class="label" style="color:#C85410;">Plain language</span>This quiets the cough reflex in your brain. It doesn't treat infection or clear mucus — it signals your brain to suppress the urge to cough, giving you temporary relief during the day.</div>
+          <div class="term-technical">DXM acts on sigma receptors and NMDA receptors in the CNS to suppress the cough reflex. DXM + MAOIs can cause serotonin syndrome — a potentially life-threatening condition with confusion, rapid heartbeat, and dangerously high temperature.</div>
+          <div class="term-example"><span class="ex-label">Why the MAOI warning is so serious</span>DXM + MAOIs = serotonin syndrome risk. Symptoms: confusion, agitation, muscle twitching, rapid heartbeat, high fever. Requires emergency care.</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('dq-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('dq-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item active" onclick="goTo('dq-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label" style="color:#E8681A;">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- ========== ADVIL ========== -->
+ 
+<!-- Advil HOME -->
+<div id="av-screen-home" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goHome()">←</button><span class="nav-title">Advil Tablets</span></div>
+  <div class="scroll">
+    <div class="home-hero" style="background:linear-gradient(145deg,#0E3373 0%,#2E6BE6 100%);">
+      <div class="hero-eyebrow">Smart Label · Advil Tablets</div>
+      <div class="hero-brand">Advil<br>Tablets</div>
+      <div class="hero-sub">Ibuprofen 200mg · Pain reliever / fever reducer · NSAID</div>
+      <div class="hero-chips">
+        <span class="hero-chip">Headache</span><span class="hero-chip">Backache</span>
+        <span class="hero-chip">Muscle aches</span><span class="hero-chip">Menstrual cramps</span>
+        <span class="hero-chip">Toothache</span><span class="hero-chip">Minor arthritis</span>
+        <span class="hero-chip">Cold pain</span><span class="hero-chip">Fever</span>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-primary" style="color:#0E3373;" onclick="goTo('av-screen-checker')">Check my conditions</button>
+        <button class="btn-outline" onclick="goTo('av-screen-dosage')">Dosage helper</button>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">💡</span><span class="section-title">Advil, Motrin, and ibuprofen are all the same thing</span></div>
+      <div class="section-body">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:12px;">
+          <div style="background:#EBF2FC;border:1px solid rgba(26,79,160,0.15);border-radius:var(--radius-sm);padding:10px;flex:1;text-align:center;"><div style="font-size:13px;font-weight:600;color:#0E3373;">Advil</div><div style="font-size:10px;color:#1A5276;margin-top:2px;">Brand (Haleon)</div></div>
+          <div style="font-size:18px;font-weight:600;color:#1A4FA0;margin:0 4px;">=</div>
+          <div style="background:#EBF2FC;border:1px solid rgba(26,79,160,0.15);border-radius:var(--radius-sm);padding:10px;flex:1;text-align:center;"><div style="font-size:13px;font-weight:600;color:#0E3373;">Motrin</div><div style="font-size:10px;color:#1A5276;margin-top:2px;">Brand (J&J)</div></div>
+          <div style="font-size:18px;font-weight:600;color:#1A4FA0;margin:0 4px;">=</div>
+          <div style="background:#EBF2FC;border:1px solid rgba(26,79,160,0.15);border-radius:var(--radius-sm);padding:10px;flex:1;text-align:center;"><div style="font-size:13px;font-weight:600;color:#0E3373;">Ibuprofen</div><div style="font-size:10px;color:#1A5276;margin-top:2px;">Generic name</div></div>
+        </div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6;">They contain the exact same active ingredient at the same dose. Store brands (Great Value, Equate, CVS Health) are also identical chemically — only inactive ingredients (fillers, coatings) differ. <strong style="color:var(--text);">The generic is not weaker.</strong></p>
+      </div>
+    </div>
+ 
+    <div class="alert-card">
+      <div class="alert-header"><span style="font-size:14px;">⚠️</span><span class="alert-header-text">Do not take Advil if you have or use</span><span class="alert-header-count">6 conditions</span></div>
+      <div class="alert-body">
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Kidney disease</div><div class="alert-row-sub">NSAIDs reduce blood flow to kidneys — can cause serious kidney damage</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Aspirin allergy or allergy to any NSAID</div><div class="alert-row-sub">Cross-reactive allergy — ibuprofen can trigger the same reaction</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Stomach ulcers or gastrointestinal bleeding history</div><div class="alert-row-sub">Ibuprofen irritates the stomach lining — can cause or worsen bleeding</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Blood thinners (warfarin, clopidogrel, aspirin therapy)</div><div class="alert-row-sub">Ibuprofen + blood thinners = significantly elevated bleeding risk</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">3 or more alcoholic drinks per day</div><div class="alert-row-sub">Alcohol + ibuprofen = stomach bleeding and liver stress</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('av-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Heart disease, high blood pressure, or taking other NSAIDs</div><div class="alert-row-sub">Can raise blood pressure and increase cardiovascular risk</div></div><div class="alert-row-chevron">›</div></div>
+      </div>
+      <div class="alert-footer">Tap any item to check if it applies to you →</div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">💊</span><span class="section-title">How to take it</span><span class="section-tag">Adults &amp; children 12+</span></div>
+      <div class="section-body">
+        <div class="dose-grid dose-grid-3">
+          <div class="dose-card"><div class="dose-num" style="color:#1A4FA0;">1–2</div><div class="dose-unit">tablets per dose</div><div class="dose-label">start with 1</div></div>
+          <div class="dose-card"><div class="dose-num" style="color:#1A4FA0;">4–6h</div><div class="dose-unit">between doses</div><div class="dose-label">minimum wait</div></div>
+          <div class="dose-card"><div class="dose-num" style="color:#1A4FA0;">3</div><div class="dose-unit">max tablets/day</div><div class="dose-label">unless directed</div></div>
+        </div>
+        <div class="dose-warn"><span style="font-size:14px;">🍽️</span><span class="dose-warn-text"><strong>Take with food, milk, or antacids</strong> if stomach upset occurs. Ibuprofen irritates the stomach lining — food significantly reduces this risk.</span></div>
+        <button class="btn-brand" style="background:#1A4FA0;" onclick="goTo('av-screen-dosage')">Open dosage helper →</button>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">👁️</span><span class="section-title">Things to watch for</span></div>
+      <div class="section-body" style="padding:0;">
+        <div style="padding:10px 16px 8px;font-size:11px;color:var(--text2);line-height:1.6;border-bottom:1px solid var(--border);"><strong>These are two different things.</strong> Side effects are reactions that may occur while taking Advil. "Stop use" signals mean the medication is causing harm and you need medical attention.</div>
+        <div class="effects-grid">
+          <div class="effects-col">
+            <div class="effects-col-title may">May happen</div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Stomach upset or nausea</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Heartburn</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Dizziness</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Mild headache</div></div>
+          </div>
+          <div class="effects-col">
+            <div class="effects-col-title stop">Stop immediately if</div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Feel faint or notice fast heartbeat</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Vomit blood or notice dark/tarry stools</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Stomach pain gets worse or new pain starts</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Skin rash, hives, or allergic reaction</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Swelling of face, lips, tongue, or throat</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">🔬</span><span class="section-title">Active ingredient</span><span class="section-tag">per tablet</span></div>
+      <div class="section-body">
+        <div class="ing-row" onclick="goTo('av-screen-decoder')"><div class="ing-name">Ibuprofen</div><div class="ing-dose">200 mg</div><div class="ing-badge">NSAID pain reliever</div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">Tap to learn what ibuprofen is, how it works, and why it's different from acetaminophen (Tylenol) →</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item active" onclick="goTo('av-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label" style="color:#1A4FA0;">Label</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Advil CHECKER -->
+<div id="av-screen-checker" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('av-screen-home')">←</button><span class="nav-title">Condition Checker</span></div>
+  <div class="scroll">
+    <div class="checker-intro">
+      <h2>Do any of these apply to you?</h2>
+      <p>Select any conditions or medications to see how they interact with Advil (ibuprofen).</p>
+      <div class="drug-badge-grid">
+        <span class="drug-badge" data-drug="kidney" onclick="avToggle(this)">Kidney disease</span>
+        <span class="drug-badge" data-drug="aspirin" onclick="avToggle(this)">Aspirin allergy / NSAID allergy</span>
+        <span class="drug-badge" data-drug="bloodthin" onclick="avToggle(this)">Blood thinners (warfarin)</span>
+        <span class="drug-badge" data-drug="ulcer" onclick="avToggle(this)">Stomach ulcer / GI bleeding</span>
+        <span class="drug-badge" data-drug="alcohol" onclick="avToggle(this)">Alcohol (3+/day)</span>
+        <span class="drug-badge" data-drug="heartdisease" onclick="avToggle(this)">Heart disease / high BP</span>
+        <span class="drug-badge" data-drug="tylenol" onclick="avToggle(this)">Also taking Tylenol</span>
+        <span class="drug-badge" data-drug="dayquil" onclick="avToggle(this)">Also taking DayQuil / cold meds</span>
+        <span class="drug-badge" data-drug="pregnant" onclick="avToggle(this)">Pregnant (third trimester)</span>
+        <span class="drug-badge" data-drug="none" onclick="avToggle(this)">None of these</span>
+      </div>
+    </div>
+    <div id="av-interaction-results"></div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('av-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item active" onclick="goTo('av-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label" style="color:#1A4FA0;">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Advil DOSAGE -->
+<div id="av-screen-dosage" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('av-screen-home')">←</button><span class="nav-title">Dosage Helper</span></div>
+  <div class="scroll">
+    <div class="dose-helper">
+      <h2>Plan your Advil doses for today</h2>
+      <p>Tell us your pain level and first dose time — we'll calculate your safe schedule.</p>
+      <div style="margin-bottom:12px;">
+        <div class="dose-input-group" style="margin-bottom:10px;"><label>Pain level</label><select id="av-pain-level" onchange="calcAdvil()" style="border-color:var(--border);"><option value="1">Mild pain — start with 1 tablet (200mg)</option><option value="2" selected>Moderate/severe pain — 2 tablets (400mg)</option></select></div>
+        <div class="dose-input-group" style="margin-bottom:10px;"><label>First dose time</label><input type="time" id="av-first-dose-time" value="08:00" oninput="calcAdvil()" style="border-color:var(--border);"></div>
+        <div class="dose-input-group"><label>Interval preference</label><select id="av-dose-interval" onchange="calcAdvil()" style="border-color:var(--border);"><option value="4">Every 4 hours (more frequent)</option><option value="6" selected>Every 6 hours (recommended)</option></select></div>
+      </div>
+      <div class="dose-result show" id="av-dose-result">
+        <div class="dose-result-title" id="av-dose-result-title">✅ Your safe schedule today</div>
+        <div id="av-dose-timeline"></div>
+        <div id="av-dose-summary" style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.6;"></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">⚠️</span><span class="section-title">Advil vs. Tylenol — different drugs, different risks</span></div>
+      <div class="section-body">
+        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;">Advil (ibuprofen) and Tylenol (acetaminophen) work through completely different mechanisms and have different risk profiles. <strong style="color:var(--text);">They are not interchangeable.</strong></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:#EBF2FC;border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;font-weight:600;color:#0E3373;margin-bottom:6px;">Advil (ibuprofen)</div><div style="font-size:11px;color:#1A5276;line-height:1.5;">NSAID · Anti-inflammatory<br>Risk: stomach, kidneys<br>Good for: inflammation pain</div></div>
+          <div style="background:#FDF0E8;border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;font-weight:600;color:#7D4A00;margin-bottom:6px;">Tylenol (acetaminophen)</div><div style="font-size:11px;color:#8B4513;line-height:1.5;">Analgesic · Not anti-inflammatory<br>Risk: liver<br>Good for: fever, headache</div></div>
+        </div>
+        <div class="dose-warn" style="margin-top:10px;"><span style="font-size:14px;">💡</span><span class="dose-warn-text">You can generally take both at the same time if needed — they work differently and don't interact. But this should be intentional, not accidental. Ask a pharmacist if unsure.</span></div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('av-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item active" onclick="goTo('av-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label" style="color:#1A4FA0;">Dosage</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Advil DECODER -->
+<div id="av-screen-decoder" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('av-screen-home')">←</button><span class="nav-title">Label Decoder</span></div>
+  <div class="scroll">
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;padding:0 2px;">Tap any term to understand what it means in plain language.</div>
+    <div class="term-list">
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">NSAID</div><div class="term-tag">On every Advil box · Key to understanding all major warnings</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#EBF2FC;border-color:#1A4FA0;"><span class="label" style="color:#0E3373;">Plain language</span>Non-steroidal anti-inflammatory drug. Ibuprofen is an NSAID. So are aspirin, naproxen (Aleve), and prescription drugs like Celebrex. NSAIDs reduce pain AND inflammation — this makes them better than Tylenol for swelling, muscle pain, and arthritis, but also means they carry unique risks to the stomach, kidneys, and heart that Tylenol does not.</div>
+          <div class="term-technical">NSAIDs inhibit cyclooxygenase (COX-1 and COX-2) enzymes, reducing prostaglandin synthesis. This reduces pain, fever, and inflammation but also inhibits prostaglandin-mediated gastric mucosal protection and renal blood flow — explaining GI and kidney risk profiles.</div>
+          <div class="term-example"><span class="ex-label">Why this matters for the label</span>Every Advil warning about kidney disease, stomach bleeding, and aspirin allergy exists because ibuprofen is an NSAID. Understanding this one term unlocks all the major contraindications.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Advil vs. Motrin vs. Ibuprofen — same drug</div><div class="term-tag">Common brand name confusion</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#EBF2FC;border-color:#1A4FA0;"><span class="label" style="color:#0E3373;">Plain language</span>Advil (Haleon brand), Motrin (J&J brand), and ibuprofen (generic name) are all exactly the same drug. Store brands labeled "ibuprofen" at CVS, Walmart, or Target contain the same active ingredient at the same dose. The only differences are inactive ingredients (coatings, fillers) which rarely matter.</div>
+          <div class="term-technical">All contain ibuprofen USP as the active ingredient. FDA requires bioequivalence for generic approval — meaning the generic must deliver the same amount of drug to the bloodstream at the same rate as the branded product.</div>
+          <div class="term-example"><span class="ex-label">Practical implication</span>Buying generic ibuprofen instead of Advil is identical clinically and significantly cheaper. If you've had a reaction to a specific brand, the inactive ingredients list (not the active ingredient) is where to look.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Ibuprofen vs. acetaminophen (Tylenol)</div><div class="term-tag">Key difference — often misunderstood</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#EBF2FC;border-color:#1A4FA0;"><span class="label" style="color:#0E3373;">Plain language</span>These are two completely different drugs. Ibuprofen (Advil) is an anti-inflammatory — it reduces swelling and inflammation in addition to pain. Acetaminophen (Tylenol) only reduces pain and fever — it does not reduce inflammation. Ibuprofen is riskier for kidneys and stomach. Acetaminophen is riskier for the liver. Neither is universally "stronger" — it depends on what you're treating.</div>
+          <div class="term-technical">Ibuprofen: COX inhibitor with anti-inflammatory properties. Acetaminophen: likely central analgesic via endocannabinoid system modulation; no peripheral anti-inflammatory effect. Can be safely combined as they act on different pathways.</div>
+          <div class="term-example"><span class="ex-label">Which to use when</span>Inflammation, swelling, muscle pain, arthritis → Advil. Headache, fever, liver-disease patients → Tylenol. Both safe together if needed and no contraindications exist for either.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Stomach bleeding warning</div><div class="term-tag">Critical safety signal</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#EBF2FC;border-color:#1A4FA0;"><span class="label" style="color:#0E3373;">Plain language</span>Ibuprofen can cause bleeding inside your stomach — sometimes without any pain warning. Risk is higher if you're over 60, have had stomach ulcers, take blood thinners, or drink alcohol regularly. Signs of internal bleeding include vomiting blood, dark/black stools, or sudden stomach pain. This is a medical emergency — stop immediately and go to an ER.</div>
+          <div class="term-technical">NSAIDs inhibit COX-1-mediated prostaglandin synthesis, reducing gastric mucus production. This impairs the stomach's protective lining, allowing acid damage. Risk compounds significantly with anticoagulants, corticosteroids, alcohol, and advancing age.</div>
+          <div class="term-example"><span class="ex-label">How to reduce risk</span>Always take Advil with food, milk, or an antacid. If you regularly need ibuprofen for chronic pain, discuss a proton pump inhibitor (omeprazole) with your doctor.</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('av-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Check Meds</span></button>
+    <button class="bnav-item" onclick="goTo('av-screen-dosage')"><span class="bnav-icon">⏰</span><span class="bnav-label">Dosage</span></button>
+    <button class="bnav-item active" onclick="goTo('av-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label" style="color:#1A4FA0;">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- ========== CLARITIN ========== -->
+ 
+<!-- Claritin HOME -->
+<div id="cl-screen-home" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goHome()">←</button><span class="nav-title">Claritin Tablets</span></div>
+  <div class="scroll">
+    <div class="home-hero" style="background:linear-gradient(145deg,#075A8A 0%,#1A9ED4 100%);">
+      <div class="hero-eyebrow">Smart Label · Claritin 24 Hour</div>
+      <div class="hero-brand">Claritin<br>Tablets</div>
+      <div class="hero-sub">Loratadine 10mg · Non-drowsy antihistamine · 24-hour relief</div>
+      <div class="hero-chips">
+        <span class="hero-chip">Runny nose</span><span class="hero-chip">Sneezing</span>
+        <span class="hero-chip">Itchy eyes</span><span class="hero-chip">Watery eyes</span>
+        <span class="hero-chip">Itchy throat</span><span class="hero-chip">Itchy nose</span>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-primary" style="color:#075A8A;" onclick="goTo('cl-screen-checker')">Is this right for me?</button>
+        <button class="btn-outline" onclick="goTo('cl-screen-compare')">Compare antihistamines</button>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">💡</span><span class="section-title">Claritin treats allergies — not colds</span></div>
+      <div class="section-body">
+        <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px;">Claritin and DayQuil are sometimes used interchangeably for "congestion" — but they treat the same symptom through different causes.</p>
+        <div class="vs-card"><div class="vs-title" style="color:#075A8A;">Claritin works for allergy-triggered symptoms</div><div class="vs-chip-row"><span class="vs-chip yes">Pollen</span><span class="vs-chip yes">Dust mites</span><span class="vs-chip yes">Pet dander</span><span class="vs-chip yes">Mold</span><span class="vs-chip yes">200+ allergens</span></div></div>
+        <div class="vs-card"><div class="vs-title" style="color:var(--danger);">Claritin does NOT treat cold/flu symptoms</div><div class="vs-chip-row"><span class="vs-chip no">Viral infection</span><span class="vs-chip no">Fever</span><span class="vs-chip no">Body aches</span><span class="vs-chip no">Chest congestion</span></div></div>
+        <div class="dose-warn"><span style="font-size:14px;">🤔</span><span class="dose-warn-text">Not sure if it's allergies or a cold? Allergies typically don't cause fever or body aches. If you have fever — use DayQuil or see a doctor. If symptoms are triggered by environment — Claritin is the right choice.</span></div>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">⏰</span><span class="section-title">One tablet. Once a day. That's it.</span></div>
+      <div class="section-body">
+        <div class="once-card" style="background:#E6F4FB;border:1.5px solid #0E7DB5;">
+          <div class="once-num" style="color:#075A8A;">1</div>
+          <div class="once-unit" style="color:#075A8A;">tablet per day</div>
+          <div class="once-sub" style="color:#1A5276;">Do not take more than 1 tablet in any 24-hour period</div>
+        </div>
+        <div class="dose-warn" style="margin-top:12px;"><span style="font-size:14px;">⚠️</span><span class="dose-warn-text"><strong>Taking more than directed can cause drowsiness.</strong> Claritin is non-drowsy at 10mg — but at higher doses, the antihistamine effect produces sedation. The "non-drowsy" claim only holds at the prescribed dose.</span></div>
+        <p style="font-size:11px;color:var(--text3);line-height:1.6;margin-top:10px;">Claritin takes 1–3 hours to reach full effect. If symptoms persist, it hasn't "not worked" — give it time before taking an additional dose (which is not recommended).</p>
+      </div>
+    </div>
+ 
+    <div class="alert-card">
+      <div class="alert-header"><span style="font-size:14px;">⚠️</span><span class="alert-header-text">Ask a doctor before taking Claritin if</span><span class="alert-header-count">3 conditions</span></div>
+      <div class="alert-body">
+        <div class="alert-row" onclick="goTo('cl-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Liver disease</div><div class="alert-row-sub">Loratadine is metabolized by the liver — dosing may need adjustment</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('cl-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Kidney disease</div><div class="alert-row-sub">Reduced kidney function can slow drug clearance — dose adjustment may be needed</div></div><div class="alert-row-chevron">›</div></div>
+        <div class="alert-row" onclick="goTo('cl-screen-checker')"><div class="alert-dot"></div><div class="alert-row-text"><div class="alert-row-title">Pregnant or breastfeeding</div><div class="alert-row-sub">Ask a healthcare professional before use</div></div><div class="alert-row-chevron">›</div></div>
+      </div>
+      <div class="alert-footer">Stop use immediately if allergic reaction occurs — seek emergency help →</div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">👁️</span><span class="section-title">Things to watch for</span></div>
+      <div class="section-body" style="padding:0;">
+        <div style="padding:10px 16px 8px;font-size:11px;color:var(--text2);line-height:1.6;border-bottom:1px solid var(--border);"><strong>At the correct dose (1 tablet), Claritin is non-drowsy.</strong> Side effects are rare. The stop-use signals are about allergic reactions to the medication itself.</div>
+        <div class="effects-grid">
+          <div class="effects-col">
+            <div class="effects-col-title may">May happen (uncommon)</div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Headache</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Dry mouth</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Fatigue (rare at standard dose)</div></div>
+            <div class="effect-item"><div class="effect-dot-may"></div><div class="effect-text">Drowsiness if dose exceeded</div></div>
+          </div>
+          <div class="effects-col">
+            <div class="effects-col-title stop">Stop immediately if</div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Allergic reaction to Claritin itself (hives, rash)</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Swelling of face, lips, or tongue</div></div>
+            <div class="effect-item"><div class="effect-dot-stop"></div><div class="effect-text">Difficulty breathing</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">🔬</span><span class="section-title">Active ingredient</span><span class="section-tag">per tablet</span></div>
+      <div class="section-body">
+        <div class="ing-row" onclick="goTo('cl-screen-decoder')"><div class="ing-name">Loratadine</div><div class="ing-dose">10 mg</div><div class="ing-badge">Antihistamine</div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">Tap to understand what an antihistamine is and how it differs from a decongestant →</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item active" onclick="goTo('cl-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label" style="color:#0E7DB5;">Label</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Right for me?</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-compare')"><span class="bnav-icon">↔️</span><span class="bnav-label">Compare</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Claritin CHECKER -->
+<div id="cl-screen-checker" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('cl-screen-home')">←</button><span class="nav-title">Is Claritin right for me?</span></div>
+  <div class="scroll">
+    <div class="checker-intro">
+      <h2>Tell me about your symptoms</h2>
+      <p>Select what applies to you to find out if Claritin is the right choice, or if a different medication would work better.</p>
+      <div class="drug-badge-grid">
+        <span class="drug-badge" data-drug="pollen" onclick="clToggle(this)">Symptoms triggered by pollen / season</span>
+        <span class="drug-badge" data-drug="pets" onclick="clToggle(this)">Symptoms around pets or dust</span>
+        <span class="drug-badge" data-drug="cold" onclick="clToggle(this)">I have a fever or body aches</span>
+        <span class="drug-badge" data-drug="both" onclick="clToggle(this)">Cold AND allergy symptoms together</span>
+        <span class="drug-badge" data-drug="dayquil" onclick="clToggle(this)">Also taking DayQuil</span>
+        <span class="drug-badge" data-drug="benadryl" onclick="clToggle(this)">Also taking Benadryl / diphenhydramine</span>
+        <span class="drug-badge" data-drug="liver" onclick="clToggle(this)">Liver or kidney disease</span>
+        <span class="drug-badge" data-drug="pregnant" onclick="clToggle(this)">Pregnant or breastfeeding</span>
+        <span class="drug-badge" data-drug="child" onclick="clToggle(this)">For a child under 6</span>
+        <span class="drug-badge" data-drug="none" onclick="clToggle(this)">Seasonal allergies, nothing else</span>
+      </div>
+    </div>
+    <div id="cl-interaction-results"></div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('cl-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item active" onclick="goTo('cl-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label" style="color:#0E7DB5;">Right for me?</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-compare')"><span class="bnav-icon">↔️</span><span class="bnav-label">Compare</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Claritin COMPARE -->
+<div id="cl-screen-compare" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('cl-screen-home')">←</button><span class="nav-title">Antihistamine comparison</span></div>
+  <div class="scroll">
+    <div class="section-card">
+      <div class="section-header"><span class="section-icon">↔️</span><span class="section-title">How antihistamines compare</span></div>
+      <div class="section-body" style="padding:0;">
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead><tr style="background:var(--surface);"><th style="padding:10px 12px;text-align:left;font-weight:600;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);">Drug</th><th style="padding:10px 8px;text-align:center;font-weight:600;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);">Drowsy?</th><th style="padding:10px 8px;text-align:center;font-weight:600;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);">Duration</th><th style="padding:10px 8px;text-align:left;font-weight:600;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);">Best for</th></tr></thead>
+            <tbody>
+              <tr style="background:#E6F4FB;"><td style="padding:10px 12px;font-weight:600;color:#075A8A;border-bottom:1px solid var(--border);">Claritin® (loratadine)</td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);"><span style="color:var(--safe);font-weight:500;">No</span></td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);">24 hr</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);">Daytime allergy relief</td></tr>
+              <tr><td style="padding:10px 12px;font-weight:500;border-bottom:1px solid var(--border);">Zyrtec® (cetirizine)</td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);"><span style="color:var(--warn);font-weight:500;">Sometimes</span></td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);">24 hr</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);">Stronger allergy symptoms</td></tr>
+              <tr><td style="padding:10px 12px;font-weight:500;border-bottom:1px solid var(--border);">Allegra® (fexofenadine)</td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);"><span style="color:var(--safe);font-weight:500;">No</span></td><td style="padding:10px 8px;text-align:center;border-bottom:1px solid var(--border);">24 hr</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);">Least sedating option</td></tr>
+              <tr style="background:#FDF0EE;"><td style="padding:10px 12px;font-weight:500;">Benadryl® (diphenhydramine)</td><td style="padding:10px 8px;text-align:center;"><span style="color:var(--danger);font-weight:500;">Yes — strongly</span></td><td style="padding:10px 8px;text-align:center;">4–6 hr</td><td style="padding:10px 8px;">Sleep aid / acute hives</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dose-warn" style="margin-top:12px;"><span style="font-size:14px;">💡</span><span class="dose-warn-text">If you need an antihistamine during the day, Claritin or Allegra are safer for driving and operating machinery. Benadryl causes significant drowsiness in most people.</span></div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('cl-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Right for me?</span></button>
+    <button class="bnav-item active" onclick="goTo('cl-screen-compare')"><span class="bnav-icon">↔️</span><span class="bnav-label" style="color:#0E7DB5;">Compare</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label">Decoder</span></button>
+  </div>
+</div>
+ 
+<!-- Claritin DECODER -->
+<div id="cl-screen-decoder" class="screen">
+  <div class="nav"><button class="nav-back" onclick="goTo('cl-screen-home')">←</button><span class="nav-title">Label Decoder</span></div>
+  <div class="scroll">
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;padding:0 2px;">Tap any term to see what it means in plain language.</div>
+    <div class="term-list">
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Antihistamine</div><div class="term-tag">On every Claritin box · Most confused term</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#E6F4FB;border-color:#0E7DB5;"><span class="label" style="color:#075A8A;">Plain language</span>When you encounter an allergen (pollen, pet dander, dust), your body releases a chemical called histamine — which causes sneezing, itching, runny nose, and watery eyes. An antihistamine blocks histamine from triggering those reactions. It treats the root cause of allergy symptoms, not just the symptom itself.</div>
+          <div class="term-technical">Loratadine (Claritin) is a second-generation H1 receptor antagonist. Unlike first-generation antihistamines (diphenhydramine), it has limited CNS penetration, making it non-sedating at standard doses. It does not treat viral infections — it only addresses IgE-mediated allergic responses.</div>
+          <div class="term-example"><span class="ex-label">Why this explains non-drowsy</span>First-generation antihistamines (Benadryl) cross the blood-brain barrier and cause sedation. Claritin is designed to stay out of the brain — that's why it's non-drowsy. Taking more than 1 tablet can overwhelm this barrier effect and cause drowsiness.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Antihistamine vs. decongestant</div><div class="term-tag">Most common terminology confusion</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#E6F4FB;border-color:#0E7DB5;"><span class="label" style="color:#075A8A;">Plain language</span><strong>Antihistamine (Claritin):</strong> Stops the allergic reaction causing your symptoms. Good for allergy-triggered stuffiness, sneezing, itching. Non-drowsy.<br><br><strong>Decongestant (DayQuil's phenylephrine, Claritin-D's pseudoephedrine):</strong> Shrinks swollen blood vessels in your nose so you can breathe. Works for any nasal congestion — allergy or cold. Can raise blood pressure.<br><br>Claritin pure = antihistamine only. Claritin-D = antihistamine + decongestant combined.</div>
+          <div class="term-technical">Antihistamines block H1 receptors, reducing allergic cascade. Decongestants are alpha-adrenergic agonists that constrict nasal mucosal vasculature. These are complementary mechanisms — Claritin-D combines both for patients needing both actions.</div>
+          <div class="term-example"><span class="ex-label">Which do you need?</span>Stuffy from allergies → Claritin. Stuffy from a cold → DayQuil. Stuffy from allergies AND congested → Claritin-D (both), or ask a pharmacist.</div>
+        </div>
+      </div>
+      <div class="term-card" onclick="toggleTerm(this)">
+        <div class="term-header"><div style="flex:1;min-width:0;"><div class="term-name">Loratadine — what's in Claritin, Aller-tec, Alavert</div><div class="term-tag">Active ingredient · Generic equivalents are identical</div></div><div class="term-chevron">▾</div></div>
+        <div class="term-body">
+          <div class="term-plain" style="background:#E6F4FB;border-color:#0E7DB5;"><span class="label" style="color:#075A8A;">Plain language</span>Loratadine is the active ingredient in Claritin, Aller-tec (Costco), Alavert, and all store-brand "loratadine 10mg" products. They are clinically identical — the only differences are inactive ingredients and price. Buying store-brand loratadine is not a downgrade — it's the same molecule at the same dose.</div>
+          <div class="term-technical">Loratadine is an FDA-approved second-generation antihistamine with high first-pass hepatic metabolism to its active metabolite desloratadine. Half-life: 8-10 hours for loratadine, 28 hours for desloratadine — explaining the 24-hour dosing interval.</div>
+          <div class="term-example"><span class="ex-label">Practical note</span>Store-brand loratadine (Costco Aller-tec, CVS, Walmart) is the same drug as Claritin at a fraction of the cost. This is an informed, clinically sound choice.</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="bnav-item" onclick="goTo('cl-screen-home')"><span class="bnav-icon">🏠</span><span class="bnav-label">Label</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-checker')"><span class="bnav-icon">💬</span><span class="bnav-label">Right for me?</span></button>
+    <button class="bnav-item" onclick="goTo('cl-screen-compare')"><span class="bnav-icon">↔️</span><span class="bnav-label">Compare</span></button>
+    <button class="bnav-item active" onclick="goTo('cl-screen-decoder')"><span class="bnav-icon">📖</span><span class="bnav-label" style="color:#0E7DB5;">Decoder</span></button>
+  </div>
+</div>
+ 
+<script>
+// ---- Navigation ----
+let currentProduct = null;
+function selectProduct(p) {
+  currentProduct = p;
+  goTo(p + '-screen-home');
+}
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-landing').classList.add('active');
+  // reset interaction sets
+  dqSelected.clear(); avSelected.clear(); clSelected.clear();
+  document.querySelectorAll('.drug-badge').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+  document.getElementById('dq-interaction-results').innerHTML = '';
+  document.getElementById('av-interaction-results').innerHTML = '';
+  document.getElementById('cl-interaction-results').innerHTML = '';
+}
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).querySelector('.scroll')?.scrollTo(0,0);
+}
+function toggleTerm(card) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.term-card.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+}
+ 
+// ---- DayQuil interactions ----
+const dqInteractions = {
+  maoi:{level:'danger',icon:'🚫',title:'Serious interaction — do not take DayQuil',body:'MAOIs (monoamine oxidase inhibitors) — a type of antidepressant/psychiatric medication — have a dangerous interaction with two DayQuil ingredients: dextromethorphan can cause serotonin syndrome, and phenylephrine can cause a hypertensive crisis (dangerous blood pressure spike). Do not take DayQuil if you are currently on MAOIs or have stopped them in the last 14 days.'},
+  tylenol:{level:'danger',icon:'⚠️',title:'Do not combine — acetaminophen overlap risk',body:'DayQuil SEVERE already contains 650mg of acetaminophen per dose (2,600mg maximum daily). Tylenol is pure acetaminophen. Taking both can push you over the 4,000mg daily limit, causing serious liver damage. Many people don\'t know DayQuil contains the same active ingredient as Tylenol.'},
+  nyquil:{level:'danger',icon:'⚠️',title:'Use extreme caution — acetaminophen overlap',body:'NyQuil also contains acetaminophen. If taking DayQuil during the day and NyQuil at night, carefully track the timing to avoid overlap. Do not take NyQuil until at least 4 hours after your last DayQuil dose, and ensure total acetaminophen across both stays below 4,000mg per day.'},
+  alcohol:{level:'danger',icon:'🚫',title:'Do not take DayQuil — elevated liver risk',body:'If you regularly drink 3 or more alcoholic drinks per day, acetaminophen significantly increases your risk of liver damage. Both alcohol and acetaminophen are processed by the liver through the same pathway — combining them multiplies the toxic load.'},
+  bp:{level:'warn',icon:'⚠️',title:'Caution — ask your pharmacist first',body:'DayQuil contains phenylephrine, a decongestant that constricts blood vessels and can raise blood pressure. If you take blood pressure medication, this may reduce its effectiveness or cause a BP spike. Ask your pharmacist — there may be a decongestant-free cold remedy that\'s safer for you.'},
+  liver:{level:'danger',icon:'🚫',title:'Do not take DayQuil — liver disease contraindication',body:'Acetaminophen (650mg per dose) is processed by the liver. With any liver disease — even mild — this ingredient can cause serious additional liver damage. Ask your pharmacist for an acetaminophen-free cold remedy.'},
+  kidney:{level:'warn',icon:'⚠️',title:'Use with caution — check with your pharmacist',body:'DayQuil does not contain ibuprofen, but phenylephrine can affect blood flow and may be cleared more slowly with reduced kidney function. If you have chronic kidney disease, check with your pharmacist before taking any multi-ingredient OTC product.'},
+  ibuprofen:{level:'warn',icon:'ℹ️',title:'Generally compatible — but check timing',body:'DayQuil and ibuprofen (Advil, Motrin) do not share active ingredients, so they can generally be taken at different times if needed. However, both treat pain and fever — taking both may mean over-treating.'},
+  claritin:{level:'safe',icon:'✅',title:'Generally safe to combine — with one note',body:'Claritin (loratadine) is an antihistamine that works differently from DayQuil\'s decongestant (phenylephrine). They treat different parts of nasal stuffiness and can generally be taken together. However, if your stuffiness is purely allergy-driven, Claritin alone may be sufficient.'},
+  none:{level:'safe',icon:'✅',title:'No known interactions — DayQuil appears safe for you',body:'Based on what you selected, there are no known serious interactions with DayQuil SEVERE LiquiCaps. Follow the dosage instructions: 2 caps every 4 hours, maximum 8 caps per day.'}
+};
+let dqSelected = new Set();
+function dqToggle(el) {
+  const drug = el.dataset.drug;
+  if (drug === 'none') {
+    dqSelected.clear();
+    document.querySelectorAll('#dq-drug-badges .drug-badge').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    dqSelected.add('none'); el.classList.add('safe-sel');
+  } else {
+    document.querySelectorAll('#dq-drug-badges .drug-badge[data-drug="none"]').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    dqSelected.delete('none');
+    if (dqSelected.has(drug)) { dqSelected.delete(drug); el.classList.remove('selected','safe-sel','warn-sel'); }
+    else { dqSelected.add(drug); const lvl=dqInteractions[drug]?.level; el.classList.add(lvl==='safe'?'safe-sel':lvl==='warn'?'warn-sel':'selected'); }
+  }
+  const c = document.getElementById('dq-interaction-results');
+  if (dqSelected.size === 0) { c.innerHTML=''; return; }
+  let html='';
+  dqSelected.forEach(d => { const x=dqInteractions[d]; if(!x)return; html+=`<div class="result-card ${x.level}"><div class="result-icon">${x.icon}</div><div><div class="result-title ${x.level}">${x.title}</div><div class="result-body">${x.body}</div></div></div>`; });
+  c.innerHTML = html;
+}
+ 
+// ---- Advil interactions ----
+const avInteractions = {
+  kidney:{level:'danger',icon:'🚫',title:'Do not take Advil — kidney disease contraindication',body:'Ibuprofen is an NSAID that reduces blood flow to the kidneys. For anyone with kidney disease (even mild), this can cause serious and irreversible kidney damage. Use acetaminophen (Tylenol) for pain relief instead — it does not carry the same kidney risk.'},
+  aspirin:{level:'danger',icon:'🚫',title:'Do not take Advil — aspirin/NSAID allergy',body:'Ibuprofen belongs to the same drug class (NSAIDs) as aspirin. If you are allergic to aspirin or have had a reaction to any NSAID (naproxen, celecoxib), ibuprofen will likely trigger the same reaction. This is a cross-reactive allergy — do not take Advil.'},
+  bloodthin:{level:'danger',icon:'🚫',title:'Serious interaction — blood thinners',body:'Ibuprofen combined with blood thinners (warfarin, clopidogrel, aspirin therapy) significantly increases the risk of internal bleeding. Ibuprofen both irritates the stomach lining and inhibits platelet function — a dangerous combination with anticoagulants.'},
+  ulcer:{level:'danger',icon:'🚫',title:'Do not take Advil — stomach ulcer history',body:'Ibuprofen inhibits the prostaglandins that protect your stomach lining. If you have a history of stomach ulcers or GI bleeding, ibuprofen can reopen ulcers or cause new bleeding — sometimes without pain warning. Use acetaminophen (Tylenol) for pain relief.'},
+  alcohol:{level:'danger',icon:'⚠️',title:'Avoid Advil — elevated bleeding risk with alcohol',body:'Ibuprofen irritates the stomach lining; alcohol does the same. Combined, they significantly increase the risk of stomach bleeding. If you drink 3 or more alcoholic drinks per day, do not take ibuprofen without speaking to a doctor.'},
+  heartdisease:{level:'warn',icon:'⚠️',title:'Caution — check with your doctor first',body:'NSAIDs like ibuprofen can raise blood pressure and increase cardiovascular risk, especially with prolonged use. If you have heart disease, high blood pressure, or are at elevated cardiac risk, use the lowest effective dose for the shortest time — or discuss alternatives with your doctor.'},
+  tylenol:{level:'safe',icon:'✅',title:'Safe to take together — different mechanisms',body:'Advil (ibuprofen) and Tylenol (acetaminophen) work through completely different mechanisms and do not interact negatively. They can be safely combined for stronger pain relief. However, taking both should be intentional — track each separately and follow their individual dosage limits.'},
+  dayquil:{level:'warn',icon:'⚠️',title:'Check for ibuprofen in your cold medicine',body:'Standard DayQuil does not contain ibuprofen, so it generally won\'t interact. However, some cold/flu combination products (Advil Cold & Sinus, certain Sudafed variants) do contain ibuprofen. Check the active ingredients of your cold medicine before combining.'},
+  pregnant:{level:'danger',icon:'🚫',title:'Do not take Advil in the third trimester',body:'Ibuprofen is contraindicated in the third trimester of pregnancy. The FDA advises avoiding all NSAIDs after 20 weeks without specific medical supervision. Use acetaminophen (Tylenol) for pain relief during pregnancy.'},
+  none:{level:'safe',icon:'✅',title:'No known interactions — Advil appears safe for you',body:'Based on the conditions you selected, there are no known serious interactions with Advil tablets. Start with 1 tablet (200mg); if pain is not adequately controlled after 30–60 minutes, you may take a second tablet. Take with food to reduce stomach irritation.'}
+};
+let avSelected = new Set();
+function avToggle(el) {
+  const drug = el.dataset.drug;
+  if (drug === 'none') {
+    avSelected.clear();
+    document.querySelectorAll('#av-screen-checker .drug-badge').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    avSelected.add('none'); el.classList.add('safe-sel');
+  } else {
+    document.querySelectorAll('#av-screen-checker .drug-badge[data-drug="none"]').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    avSelected.delete('none');
+    if (avSelected.has(drug)) { avSelected.delete(drug); el.classList.remove('selected','safe-sel','warn-sel'); }
+    else { avSelected.add(drug); const lvl=avInteractions[drug]?.level; el.classList.add(lvl==='safe'?'safe-sel':lvl==='warn'?'warn-sel':'selected'); }
+  }
+  const c = document.getElementById('av-interaction-results');
+  if (avSelected.size === 0) { c.innerHTML=''; return; }
+  let html='';
+  avSelected.forEach(d => { const x=avInteractions[d]; if(!x)return; html+=`<div class="result-card ${x.level}"><div class="result-icon">${x.icon}</div><div><div class="result-title ${x.level}">${x.title}</div><div class="result-body">${x.body}</div></div></div>`; });
+  c.innerHTML = html;
+}
+ 
+// ---- Claritin interactions ----
+const clInteractions = {
+  pollen:{level:'safe',icon:'✅',title:'Claritin is the right choice for pollen allergy',body:'Seasonal pollen allergy is exactly what Claritin (loratadine) is designed for. Take 1 tablet in the morning before expected allergen exposure for best effect — it takes 1–3 hours to reach full effectiveness. For severe pollen seasons, consider taking it daily throughout the season rather than only on symptomatic days.'},
+  pets:{level:'safe',icon:'✅',title:'Claritin works for pet dander and dust mites',body:'Indoor allergens like pet dander, dust mites, and mold spores are well within Claritin\'s effective range. It provides relief for over 200 allergen types. If you are severely allergic to pets, Claritin may reduce but not eliminate symptoms — reducing exposure remains important.'},
+  cold:{level:'warn',icon:'⚠️',title:'Claritin won\'t help with cold or flu symptoms',body:'If you have fever, body aches, or chills — these are signs of a viral infection (cold or flu), not an allergic reaction. Claritin only treats histamine-mediated allergic symptoms and has no effect on viruses. For cold/flu: use DayQuil (daytime) or NyQuil (nighttime).'},
+  both:{level:'warn',icon:'ℹ️',title:'Taking both Claritin and DayQuil is generally safe — but evaluate why',body:'If you have both allergy and cold symptoms simultaneously, taking Claritin for the allergic component and DayQuil for the cold component is generally safe. However, if your congestion is purely allergy-driven, Claritin-D may be more efficient than two separate products.'},
+  dayquil:{level:'safe',icon:'✅',title:'Safe to combine — they work on different systems',body:'Standard DayQuil does not contain an antihistamine. Claritin does not contain a decongestant. They have no overlapping active ingredients and no known interaction. Be aware that Claritin-D (a variant) already contains a decongestant — taking that with DayQuil would double the decongestant dose.'},
+  benadryl:{level:'danger',icon:'🚫',title:'Do not take Claritin and Benadryl together',body:'Both are antihistamines that work on H1 receptors. Taking both simultaneously doubles the antihistamine dose, causing significant sedation, cognitive impairment, and — in older adults — increased fall risk and confusion. If you need faster/stronger relief, switch to Benadryl alone — do not add it to Claritin.'},
+  liver:{level:'warn',icon:'⚠️',title:'Ask your doctor first — liver/kidney disease',body:'Loratadine is metabolized by the liver to its active form. With liver disease, this metabolism is slowed — the drug may accumulate to higher levels. The FDA recommends a reduced dosing frequency (every other day) for patients with liver or kidney disease.'},
+  pregnant:{level:'warn',icon:'⚠️',title:'Ask a healthcare professional before use',body:'Loratadine is generally considered one of the safer antihistamines during pregnancy (often cited as pregnancy category B), but the label requires you to consult a healthcare professional first.'},
+  child:{level:'warn',icon:'⚠️',title:'Not for children under 6 — ask a doctor',body:'The Claritin 24-hour tablet label specifies "ask a doctor" for children under 6 years of age. Children\'s Claritin formulations (syrup, chewables) have weight-based dosing designed for younger children.'},
+  none:{level:'safe',icon:'✅',title:'Claritin is appropriate for your situation',body:'For standard seasonal or environmental allergies with no complicating conditions, Claritin (loratadine 10mg) is appropriate and safe. Take 1 tablet once daily. It takes 1–3 hours for full effect, so take it before allergen exposure when possible.'}
+};
+let clSelected = new Set();
+function clToggle(el) {
+  const drug = el.dataset.drug;
+  if (drug === 'none') {
+    clSelected.clear();
+    document.querySelectorAll('#cl-screen-checker .drug-badge').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    clSelected.add('none'); el.classList.add('safe-sel');
+  } else {
+    document.querySelectorAll('#cl-screen-checker .drug-badge[data-drug="none"]').forEach(b => b.classList.remove('selected','safe-sel','warn-sel'));
+    clSelected.delete('none');
+    if (clSelected.has(drug)) { clSelected.delete(drug); el.classList.remove('selected','safe-sel','warn-sel'); }
+    else { clSelected.add(drug); const lvl=clInteractions[drug]?.level; el.classList.add(lvl==='safe'?'safe-sel':lvl==='warn'?'warn-sel':'selected'); }
+  }
+  const c = document.getElementById('cl-interaction-results');
+  if (clSelected.size === 0) { c.innerHTML=''; return; }
+  let html='';
+  clSelected.forEach(d => { const x=clInteractions[d]; if(!x)return; html+=`<div class="result-card ${x.level}"><div class="result-icon">${x.icon}</div><div><div class="result-title ${x.level}">${x.title}</div><div class="result-body">${x.body}</div></div></div>`; });
+  c.innerHTML = html;
+}
+ 
+// ---- DayQuil dosage calc ----
+function calcDosage() {
+  const t = document.getElementById('dq-first-dose-time').value;
+  if (!t) return;
+  const [h,m] = t.split(':').map(Number);
+  const base = new Date(); base.setHours(h,m,0,0);
+  const fmt = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+  const doses = [
+    {label:'Dose 1 (taken now)',time:base},
+    {label:'Dose 2 — earliest next time',time:new Date(base.getTime()+4*3600000)},
+    {label:'Dose 3 — earliest next time',time:new Date(base.getTime()+8*3600000)},
+    {label:'Dose 4 — LAST DOSE TODAY',time:new Date(base.getTime()+12*3600000),limit:true},
+  ];
+  let html = doses.map(d => `<div class="dose-time-row"><div class="dose-time-label">${d.label}</div><div class="dose-time-value ${d.limit?'limit':''}">${fmt(d.time)}${d.limit?' ← daily limit':''}</div></div>`).join('');
+  html += `<div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.6;">⚠️ Wait at least 24 hours before starting another day's doses. Do not take any other acetaminophen product today.</div>`;
+  document.getElementById('dq-dose-timeline').innerHTML = html;
+}
+ 
+// ---- Advil dosage calc ----
+function calcAdvil() {
+  const t = document.getElementById('av-first-dose-time').value;
+  const caps = parseInt(document.getElementById('av-pain-level').value);
+  const interval = parseInt(document.getElementById('av-dose-interval').value);
+  if (!t) return;
+  const [h,m] = t.split(':').map(Number);
+  const base = new Date(); base.setHours(h,m,0,0);
+  const fmt = d => d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+  let html='', totalTabs=0;
+  for (let i=0; i<3; i++) {
+    const t2 = new Date(base.getTime()+i*interval*3600000);
+    totalTabs += caps;
+    const isLast = totalTabs >= 3;
+    html += `<div class="dose-time-row"><div class="dose-time-label">Dose ${i+1} — ${caps} tablet${caps>1?'s':''}</div><div class="dose-time-value ${isLast?'limit':''}">${fmt(t2)}${isLast?' ← daily limit':''}</div></div>`;
+    if (isLast) break;
+  }
+  document.getElementById('av-dose-timeline').innerHTML = html;
+  document.getElementById('av-dose-summary').textContent = '⚠️ Do not exceed 3 tablets (600mg) in 24 hours without a doctor\'s direction. Take with food to reduce stomach irritation.';
+}
+ 
+window.addEventListener('load', () => { calcDosage(); calcAdvil(); });
+</script>
+</body>
+</html>
